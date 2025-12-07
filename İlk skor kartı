@@ -1,0 +1,41 @@
+import streamlit as st
+
+st.set_page_config(page_title="Trend Skor Kartı", layout="centered")
+st.title("Trend Analiz Skor Kartı 🚀")
+
+kriterler = {
+    "Alçalan Trend Üstünde": +10, "Alçalan Trend Altında": -10,
+    "Alçalan Trend Üstten ReTest (Olumlu)": +5, "Alçalan Trend Alttan ReTest (Olumsuz)": -15,
+    "Yükselen Trend Üstünde": +10, "Yükselen Trend Altında": -10,
+    "Yükselen Trend Üstten Retest (Olumlu)": +10, "Yükselen Trend Alttan ReTest (Olumsuz)": -15,
+    "Yatay Trend Üstünde": +10, "Yatay Trend Altında": -10,
+    "Yatay Trend Üstten Retest (Olumlu)": +10, "Yatay Trend Alttan ReTest (Olumsuz)": -15,
+    "Tillson T3 MA 200 Üstünde": +5, "Tillson T3 MA 200 Altında": -5,
+    "Tillson T3 MA 200 Üstten ReTest (Olumlu)": +5, "Tillson T3 MA 200 Alttan ReTest (Olumsuz)": -5,
+    "EMA 200 Üstünde": +5, "EMA 200 Altında": -5,
+    "EMA 200 Üstten ReTest (Olumlu)": +5, "EMA 200 Alttan ReTest (Olumsuz)": -5,
+    "Yükselen Tepe": +10, "Alçalan Tepe": -10,
+    "Yükselen Dip": +10, "Alçalan Dip": -10,
+}
+
+if 'secilenler' not in st.session_state:
+    st.session_state.secilenler = {}
+
+st.markdown("### Kriter Seçimi")
+cols = st.columns(2)
+for i, (kriter, puan) in enumerate(kriterler.items()):
+    with cols[i % 2]:
+        checked = st.checkbox(f"{kriter} → **{puan:+}**", 
+                             value=st.session_state.secilenler.get(kriter, False),
+                             key=kriter)
+        st.session_state.secilenler[kriter] = checked
+
+toplam = sum(puan for kriter, puan in kriterler.items() if st.session_state.secilenler.get(kriter, False))
+
+renk = "green" if toplam > 0 else "red" if toplam < 0 else "gray"
+st.markdown(f"# TOPLAM PUAN: <span style='color:{renk}'>{toplam:+}</span>", unsafe_allow_html=True)
+
+if st.button("Tüm Seçimleri Sıfırla"):
+    st.session_state.secilenler = {}
+    st.success("Sıfırlandı!")
+    st.rerun()
